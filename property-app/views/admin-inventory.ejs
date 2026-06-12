@@ -1,0 +1,94 @@
+<%- include('partials/header') %>
+
+<div class="full-page-container" style="max-width:1400px;margin:0 auto;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:28px;">
+    <h2 style="margin:0;color:#1a365d;font-size:1.4rem;">🏗 Property Management</h2>
+    <a href="/terminal" style="background:#2b6cb0;color:white;text-decoration:none;padding:9px 16px;border-radius:7px;font-size:0.85rem;font-weight:600;">→ Sales Terminal</a>
+  </div>
+
+  <!-- Add New Property Form -->
+  <div class="admin-block" style="margin-top:0;margin-bottom:36px;">
+    <h3 style="margin-top:0;color:#1a365d;border-bottom:1px solid #e2e8f0;padding-bottom:8px;font-size:1rem;">➕ Add New Property Listing</h3>
+    <form action="/product/create" method="POST" enctype="multipart/form-data" class="inline-form">
+      <input type="text" name="newProductName" placeholder="Property Title *" required style="flex:2;min-width:200px;">
+      <select name="propType" style="flex:1;min-width:130px;">
+        <option value="Apartment">Apartment</option>
+        <option value="Villa">Villa</option>
+        <option value="Commercial">Commercial</option>
+        <option value="Land">Land</option>
+        <option value="Office">Office</option>
+      </select>
+      <input type="number" name="newProductPrice" placeholder="Price (৳) *" step="1000" required style="flex:1;min-width:140px;">
+      <input type="text" name="propLocation" placeholder="Location (e.g. Gulshan-2)" style="flex:1;min-width:160px;">
+      <input type="number" name="propArea" placeholder="Area (sqft)" style="flex:1;min-width:110px;">
+      <input type="number" name="propBeds" placeholder="Beds" min="0" style="flex:0 0 80px;min-width:unset;">
+      <input type="number" name="propBaths" placeholder="Baths" min="0" style="flex:0 0 80px;min-width:unset;">
+      <input type="file" name="newProductImage" accept="image/*" style="flex:1;min-width:160px;font-size:0.82rem;color:#718096;">
+      <textarea name="propDescription" placeholder="Short description..." rows="1" style="flex:2;min-width:200px;resize:none;"></textarea>
+      <button type="submit" class="btn-add" style="flex:0 0 auto;padding:9px 22px;width:auto;background:#276749;">Save Listing</button>
+    </form>
+  </div>
+
+  <!-- Property Cards Grid -->
+  <h3 style="color:#1a365d;margin-bottom:18px;font-size:1rem;">📋 Active Listings (<%= properties.length %>)</h3>
+  <div class="admin-inventory-grid">
+    <% properties.forEach(prop => { %>
+      <div class="card" style="position:relative;">
+
+        <!-- Delete button -->
+        <form action="/product/delete" method="POST" onsubmit="return confirm('Delete this listing permanently?');" style="position:absolute;top:8px;right:8px;z-index:10;">
+          <input type="hidden" name="productId" value="<%= prop.id %>">
+          <button type="submit" style="background:#e53e3e;color:white;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:0.85rem;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.18);">✕</button>
+        </form>
+
+        <!-- Status badge -->
+        <div style="position:absolute;top:8px;left:8px;z-index:10;">
+          <span style="background:<%= prop.status === 'Available' ? '#276749' : '#c53030' %>;color:white;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;"><%= prop.status %></span>
+        </div>
+
+        <img src="<%= prop.imagePath %>" alt="<%= prop.title %>" style="height:160px;width:100%;object-fit:cover;">
+
+        <div class="card-body" style="padding:14px;">
+          <span class="prop-type-badge type-<%= prop.type.toLowerCase() %>"><%= prop.type %></span>
+          <strong style="font-size:0.9rem;color:#1a365d;display:block;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="<%= prop.title %>"><%= prop.title %></strong>
+          <div style="font-size:0.75rem;color:#718096;margin-bottom:4px;">📍 <%= prop.location %></div>
+          <div style="font-size:0.75rem;color:#a0aec0;margin-bottom:6px;">
+            <% if (prop.area > 0) { %><span>📐<%= prop.area %>sqft  </span><% } %>
+            <% if (prop.bedrooms > 0) { %><span>🛏<%= prop.bedrooms %>  </span><% } %>
+            <% if (prop.bathrooms > 0) { %><span>🚿<%= prop.bathrooms %></span><% } %>
+          </div>
+          <div class="price" style="margin:0 0 12px;font-size:1rem;">৳ <%= prop.price.toLocaleString('en-BD') %></div>
+
+          <!-- Edit form (collapsible) -->
+          <details style="font-size:0.82rem;border-top:1px dashed #cbd5e0;padding-top:10px;">
+            <summary style="cursor:pointer;color:#4a5568;text-align:center;font-weight:700;outline:none;">✏️ Edit Listing</summary>
+            <form action="/product/update" method="POST" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">
+              <input type="hidden" name="productId" value="<%= prop.id %>">
+              <input type="text" name="updateProductName" value="<%= prop.title %>" required style="padding:6px 9px;border:1px solid #cbd5e0;border-radius:5px;font-size:0.8rem;" placeholder="Title">
+              <input type="number" name="updateProductPrice" value="<%= prop.price %>" step="1000" required style="padding:6px 9px;border:1px solid #cbd5e0;border-radius:5px;font-size:0.8rem;" placeholder="Price">
+              <input type="text" name="propLocation" value="<%= prop.location %>" style="padding:6px 9px;border:1px solid #cbd5e0;border-radius:5px;font-size:0.8rem;" placeholder="Location">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <input type="number" name="propArea" value="<%= prop.area %>" style="padding:6px 9px;border:1px solid #cbd5e0;border-radius:5px;font-size:0.8rem;" placeholder="Area sqft">
+                <input type="number" name="propBeds" value="<%= prop.bedrooms %>" style="padding:6px 9px;border:1px solid #cbd5e0;border-radius:5px;font-size:0.8rem;" placeholder="Beds">
+              </div>
+              <select name="propType" style="padding:6px 9px;border:1px solid #cbd5e0;border-radius:5px;font-size:0.8rem;">
+                <% ['Apartment','Villa','Commercial','Land','Office'].forEach(t => { %>
+                  <option value="<%= t %>" <%= prop.type === t ? 'selected' : '' %>><%= t %></option>
+                <% }) %>
+              </select>
+              <select name="propStatus" style="padding:6px 9px;border:1px solid #cbd5e0;border-radius:5px;font-size:0.8rem;">
+                <% ['Available','Sold','Reserved','Off Market'].forEach(s => { %>
+                  <option value="<%= s %>" <%= prop.status === s ? 'selected' : '' %>><%= s %></option>
+                <% }) %>
+              </select>
+              <input type="file" name="updateProductImage" accept="image/*" style="font-size:0.75rem;color:#718096;">
+              <button type="submit" class="btn-add" style="background:#4a5568;font-size:0.8rem;padding:7px;">Update Listing</button>
+            </form>
+          </details>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

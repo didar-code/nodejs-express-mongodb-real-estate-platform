@@ -1,0 +1,21 @@
+<%- include('partials/header') %>
+
+<div style="display:flex;align-items:center;justify-content:center;min-height:70vh;padding:20px">
+  <div style="background:#fff;padding:48px 40px;border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,0.08);max-width:480px;width:100%;text-align:center">
+    <div style="font-size:64px;margin-bottom:16px">✅</div>
+    <h2 style="color:#276749;border:none;font-size:1.8rem;margin-bottom:8px">Sale Confirmed!</h2>
+    <p style="color:#718096;margin-bottom:20px">The transaction has been recorded and the property status updated.</p>
+    <% if (receiptId) { %>
+    <div style="background:#f0fff4;border:1px solid #c6f6d5;border-radius:8px;padding:12px 18px;margin-bottom:20px;display:inline-block">
+      <span style="font-size:12px;color:#276749;font-weight:700;text-transform:uppercase">Receipt ID</span><br>
+      <span style="font-family:monospace;font-size:15px;color:#1a365d;font-weight:700"><%= receiptId %></span>
+    </div>
+    <% } %>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+      <a href="/terminal" style="padding:11px 24px;background:#1a365d;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">New Enquiry</a>
+      <a href="/sales" style="padding:11px 24px;background:#f7fafc;color:#1a365d;border:1px solid #e2e8f0;border-radius:8px;text-decoration:none;font-weight:700">View Sales Log</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

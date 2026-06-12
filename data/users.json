@@ -1,0 +1,27 @@
+[
+  {
+    "id": "USR-1781155453696",
+    "username": "admin",
+    "password": "admin123",
+    "role": "admin",
+    "lastLogin": "2026-06-12T16:38:25.416Z"
+  },
+  {
+    "id": "USR-1781156832498",
+    "username": "didar",
+    "password": "didar123",
+    "role": "agent",
+    "lastLogin": "2026-06-11T11:18:52.923Z"
+  },
+  {
+    "id": "USR-1781176827831",
+    "username": "Asik",
+    "password": "f9477ef9a60a6b757e2b333e0d26bc2778dc14986a9d5032287fd7fb369e9891",
+    "fullName": "Md Didarul Alam",
+    "phone": "+880 181 701 501 5",
+    "role": "agent",
+    "status": "active",
+    "createdAt": "2026-06-11T11:20:27.831Z",
+    "lastLogin": "2026-06-11T20:23:40.246Z"
+  }
+]

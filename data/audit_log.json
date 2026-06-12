@@ -1,0 +1,121 @@
+[
+  {
+    "id": "LOG-1781282305423",
+    "timestamp": "2026-06-12T16:38:25.423Z",
+    "actor": "admin",
+    "action": "LOGIN",
+    "detail": "Login from ::1"
+  },
+  {
+    "id": "LOG-1781209652534",
+    "timestamp": "2026-06-11T20:27:32.534Z",
+    "actor": "admin",
+    "action": "PROPERTY_UPDATED",
+    "detail": "ID: PROP-004 — Uttara Residential Plot"
+  },
+  {
+    "id": "LOG-1781209623209",
+    "timestamp": "2026-06-11T20:27:03.209Z",
+    "actor": "admin",
+    "action": "PROPERTY_UPDATED",
+    "detail": "ID: PROP-1781157369566 — Chowdhury Villa"
+  },
+  {
+    "id": "LOG-1781209598949",
+    "timestamp": "2026-06-11T20:26:38.949Z",
+    "actor": "admin",
+    "action": "PROPERTY_UPDATED",
+    "detail": "ID: PROP-1781158074838 — Chowdhury Villa"
+  },
+  {
+    "id": "LOG-1781209535619",
+    "timestamp": "2026-06-11T20:25:35.619Z",
+    "actor": "admin",
+    "action": "PROPERTY_UPDATED",
+    "detail": "ID: PROP-1781158350766 — Nill Kunjo"
+  },
+  {
+    "id": "LOG-1781209518876",
+    "timestamp": "2026-06-11T20:25:18.876Z",
+    "actor": "admin",
+    "action": "PROPERTY_UPDATED",
+    "detail": "ID: PROP-1781158074838 — Chowdhury Villa"
+  },
+  {
+    "id": "LOG-1781209498081",
+    "timestamp": "2026-06-11T20:24:58.081Z",
+    "actor": "admin",
+    "action": "PROPERTY_UPDATED",
+    "detail": "ID: PROP-1781158074838 — Chowdhury Villa"
+  },
+  {
+    "id": "LOG-1781209452053",
+    "timestamp": "2026-06-11T20:24:12.053Z",
+    "actor": "admin",
+    "action": "LOGIN",
+    "detail": "Login from ::1"
+  },
+  {
+    "id": "LOG-1781209433901",
+    "timestamp": "2026-06-11T20:23:53.901Z",
+    "actor": "Asik",
+    "action": "LOGOUT",
+    "detail": ""
+  },
+  {
+    "id": "LOG-1781209420255",
+    "timestamp": "2026-06-11T20:23:40.255Z",
+    "actor": "Asik",
+    "action": "LOGIN",
+    "detail": "Login from ::1"
+  },
+  {
+    "id": "LOG-1781176981011",
+    "timestamp": "2026-06-11T11:23:01.011Z",
+    "actor": "admin",
+    "action": "LOGIN",
+    "detail": "Login from ::1"
+  },
+  {
+    "id": "LOG-1781176969520",
+    "timestamp": "2026-06-11T11:22:49.520Z",
+    "actor": "Asik",
+    "action": "LOGOUT",
+    "detail": ""
+  },
+  {
+    "id": "LOG-1781176897964",
+    "timestamp": "2026-06-11T11:21:37.964Z",
+    "actor": "Asik",
+    "action": "SALE_CONFIRMED",
+    "detail": "Receipt RCP-1781176897963 — 1 item(s) — Buyer: fds"
+  },
+  {
+    "id": "LOG-1781176836811",
+    "timestamp": "2026-06-11T11:20:36.811Z",
+    "actor": "Asik",
+    "action": "LOGIN",
+    "detail": "Login from ::1"
+  },
+  {
+    "id": "LOG-1781176827831",
+    "timestamp": "2026-06-11T11:20:27.831Z",
+    "actor": "Asik",
+    "action": "REGISTER",
+    "detail": "New agent registered"
+  },
+  {
+    "id": "LOG-1781176758113",
+    "timestamp": "2026-06-11T11:19:18.113Z",
+    "actor": "didar",
+    "action": "LOGOUT",
+    "detail": ""
+  },
+  {
+    "id": "LOG-1781176732924",
+    "timestamp": "2026-06-11T11:18:52.924Z",
+    "actor": "didar",
+    "action": "LOGIN",
+    "detail": "Login from ::1"
+  }
+]

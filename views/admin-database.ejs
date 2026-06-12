@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<div class="full-page-container" style="max-width:980px;margin:0 auto;">
+  <h2 style="color:#1a365d;margin-top:0;">Database Settings</h2>
+  <% if (query && query.saved) { %><div class="alert alert-success">Database settings saved.</div><% } %>
+  <div class="admin-block" style="background:white;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.05);">
+    <p style="color:#4a5568;line-height:1.7;margin-top:0;">Default mode is JSON file storage, so the app works on any hosting. Select MongoDB and add your URI when you want to connect a MongoDB database. This page saves the option in <code>data/db_config.json</code>.</p>
+    <form method="POST" action="/admin/database" style="display:grid;gap:14px;">
+      <label style="font-weight:700;color:#1a365d;">Storage Mode</label>
+      <select name="mode" style="padding:12px;border:1px solid #cbd5e0;border-radius:10px;">
+        <option value="json" <%= config.mode === 'json' ? 'selected' : '' %>>JSON File Storage</option>
+        <option value="mongodb" <%= config.mode === 'mongodb' ? 'selected' : '' %>>MongoDB</option>
+      </select>
+      <label style="font-weight:700;color:#1a365d;">MongoDB URI</label>
+      <input type="text" name="mongoUri" value="<%= config.mongoUri %>" placeholder="mongodb+srv://username:password@cluster.mongodb.net" style="padding:12px;border:1px solid #cbd5e0;border-radius:10px;">
+      <label style="font-weight:700;color:#1a365d;">Database Name</label>
+      <input type="text" name="dbName" value="<%= config.dbName %>" placeholder="property_hub" style="padding:12px;border:1px solid #cbd5e0;border-radius:10px;">
+      <button type="submit" style="background:#1a365d;color:white;border:none;border-radius:10px;padding:13px 18px;font-weight:800;cursor:pointer;width:max-content;">Save Settings</button>
+    </form>
+  </div>
+  <div style="margin-top:18px;background:#f8fbff;border:1px solid #dbeafe;border-radius:14px;padding:16px;color:#334155;line-height:1.6;">
+    <strong>Current:</strong> <%= config.mode %> · DB: <%= config.dbName %><br>
+    <strong>Note:</strong> For production MongoDB activation, install the official MongoDB package and connect this config with the data adapter.
+  </div>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+
+<div style="display:flex;align-items:center;justify-content:center;min-height:78vh;font-family:inherit;padding:20px;">
+  <div style="background:#fff;padding:40px;border-radius:16px;box-shadow:0 12px 28px rgba(26,54,93,0.1);max-width:400px;width:100%;border:1px solid #e2e8f0;">
+
+    <div style="text-align:center;margin-bottom:28px;">
+      <div style="font-size:2.8rem;margin-bottom:8px;">🏢</div>
+      <h2 style="margin:0;color:#1a365d;font-size:1.55rem;font-weight:800;">PropertyHub</h2>
+      <p style="color:#718096;margin-top:5px;font-size:0.9rem;">Agent portal — sign in to access the sales terminal.</p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div style="background:#fff5f5;border:1px solid #fed7d7;color:#c53030;padding:11px;border-radius:8px;margin-bottom:18px;font-size:0.88rem;text-align:center;font-weight:600;">
+        ⚠ <%= error %>
+      </div>
+    <% } %>
+
+    <form action="/login" method="POST">
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-size:0.76rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;">Username</label>
+        <input type="text" name="username" placeholder="e.g. agent_01" required
+          style="width:100%;padding:11px 13px;border:1px solid #cbd5e0;border-radius:8px;font-size:0.9rem;outline:none;box-sizing:border-box;"
+          onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#cbd5e0'">
+      </div>
+      <div style="margin-bottom:22px;">
+        <label style="display:block;font-size:0.76rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;">Password</label>
+        <input type="password" name="password" placeholder="••••••••" required
+          style="width:100%;padding:11px 13px;border:1px solid #cbd5e0;border-radius:8px;font-size:0.9rem;outline:none;box-sizing:border-box;"
+          onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#cbd5e0'">
+      </div>
+      <button type="submit" style="background:linear-gradient(135deg,#2b6cb0,#1a4a8a);color:white;border:none;padding:13px;border-radius:8px;font-weight:700;font-size:0.95rem;width:100%;cursor:pointer;box-shadow:0 4px 14px rgba(43,108,178,0.25);">
+        Sign In →
+      </button>
+    </form>
+    <div style="text-align:center;font-size:0.88rem;margin-top:18px;">
+      <a href="/register" style="color:#3182ce;text-decoration:none;font-weight:600;">Create new agent account</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

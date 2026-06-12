@@ -1,0 +1,49 @@
+<%- include('partials/header') %>
+
+<div style="display:flex;align-items:center;justify-content:center;min-height:78vh;padding:20px;">
+  <div style="background:#fff;padding:40px;border-radius:16px;box-shadow:0 12px 28px rgba(26,54,93,0.1);max-width:440px;width:100%;border:1px solid #e2e8f0;">
+    <div style="text-align:center;margin-bottom:28px;">
+      <div style="font-size:2.8rem;margin-bottom:8px;">📝</div>
+      <h2 style="margin:0;color:#1a365d;font-size:1.55rem;font-weight:800;border:none">Register Account</h2>
+      <p style="color:#718096;margin-top:5px;font-size:0.9rem;">Create a new agent profile.</p>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-danger">⚠ <%= error %></div>
+    <% } %>
+    <% if (success) { %>
+      <div class="alert alert-success">✓ <%= success %></div>
+    <% } %>
+
+    <form action="/register" method="POST">
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:0.76rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase">Full Name *</label>
+        <input type="text" name="fullName" placeholder="e.g. Md Rahim Ahmed" required style="width:100%;padding:11px 13px;border:1px solid #cbd5e0;border-radius:8px;font-size:0.9rem;box-sizing:border-box">
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:0.76rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase">Username *</label>
+        <input type="text" name="username" placeholder="e.g. rahim_agent" required style="width:100%;padding:11px 13px;border:1px solid #cbd5e0;border-radius:8px;font-size:0.9rem;box-sizing:border-box">
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:0.76rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase">Phone</label>
+        <input type="tel" name="phone" placeholder="01XXXXXXXXX" style="width:100%;padding:11px 13px;border:1px solid #cbd5e0;border-radius:8px;font-size:0.9rem;box-sizing:border-box">
+      </div>
+      <div style="margin-bottom:14px">
+        <label style="display:block;font-size:0.76rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase">Password *</label>
+        <input type="password" name="password" placeholder="Min. 6 characters" required style="width:100%;padding:11px 13px;border:1px solid #cbd5e0;border-radius:8px;font-size:0.9rem;box-sizing:border-box">
+      </div>
+      <div style="margin-bottom:22px">
+        <label style="display:block;font-size:0.76rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase">Confirm Password *</label>
+        <input type="password" name="confirmPassword" placeholder="••••••••" required style="width:100%;padding:11px 13px;border:1px solid #cbd5e0;border-radius:8px;font-size:0.9rem;box-sizing:border-box">
+      </div>
+      <button type="submit" style="background:linear-gradient(135deg,#276749,#2f855a);color:white;border:none;padding:13px;border-radius:8px;font-weight:700;font-size:0.95rem;width:100%;cursor:pointer;margin-bottom:14px;">
+        Create Account
+      </button>
+    </form>
+    <div style="text-align:center;font-size:0.88rem;">
+      <a href="/login" style="color:#3182ce;text-decoration:none;font-weight:600;">← Back to Sign In</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

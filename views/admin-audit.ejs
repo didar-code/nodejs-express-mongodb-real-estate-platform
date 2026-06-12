@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <div class="page-title">
+    <h2>🔍 Audit Log</h2>
+    <span class="badge-count"><%= log.length %> entries</span>
+  </div>
+</div>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Actor</th>
+        <th>Action</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% log.forEach(entry => { %>
+      <tr>
+        <td><small class="mono"><%= new Date(entry.timestamp).toLocaleString('en-BD') %></small></td>
+        <td><strong><%= entry.actor %></strong></td>
+        <td>
+          <span class="action-badge action-<%= entry.action.split('_')[0].toLowerCase() %>">
+            <%= entry.action %>
+          </span>
+        </td>
+        <td><small><%= entry.detail %></small></td>
+      </tr>
+      <% }) %>
+      <% if (!log.length) { %>
+      <tr><td colspan="4" class="empty-state">No audit records yet.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<style>
+.mono { font-family: monospace; font-size: 11px; color: #555; }
+.action-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: #f3f4f6; color: #374151; }
+.action-sale { background: #d1fae5; color: #065f46; }
+.action-login { background: #dbeafe; color: #1e40af; }
+.action-logout { background: #f3f4f6; color: #6b7280; }
+.action-register { background: #ede9fe; color: #5b21b6; }
+.action-property { background: #fef3c7; color: #92400e; }
+.action-user { background: #fce7f3; color: #9d174d; }
+.badge-count { background: #f3f4f6; padding: 3px 10px; border-radius: 20px; font-size: 13px; margin-left: 8px; }
+.empty-state { text-align: center; padding: 40px; color: #9ca3af; }
+</style>
+
+<%- include('partials/footer') %>

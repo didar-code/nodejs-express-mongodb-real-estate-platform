@@ -1,0 +1,30 @@
+{
+  "name": "property-hub",
+  "version": "2.0.0",
+  "description": "Property Hub \u2014 Professional Real Estate Sales Platform",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "real-estate",
+    "property",
+    "sales"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "multer": "^2.1.1",
+    "ws": "^8.21.0",
+    "mongodb": "^6.20.0",
+    "dotenv": "^17.2.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

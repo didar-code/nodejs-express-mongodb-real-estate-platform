@@ -1,0 +1,441 @@
+<%- include('partials/header') %>
+
+  <style>
+    .hidden-cart-state {
+      display: none !important;
+    }
+
+    @keyframes scaleHeart {
+      from {
+        transform: scale(1);
+      }
+
+      to {
+        transform: scale(1.1);
+      }
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .avail {
+      background: #f0fff4;
+      color: #276749;
+    }
+
+    .sold {
+      background: #fff5f5;
+      color: #c53030;
+    }
+  </style>
+
+  <div id="mainAppView">
+    <div class="app-container">
+      <!-- Left: Property Catalog -->
+      <div class="catalog-container">
+        <h2>🏘 Available Properties</h2>
+        <div class="product-grid">
+          <% products.forEach(prop=> { %>
+            <div class="card">
+              <img src="<%= prop.imagePath %>" alt="<%= prop.title %>">
+              <div class="card-body">
+                <span class="prop-type-badge type-<%= prop.type.toLowerCase() %>">
+                  <%= prop.type %>
+                </span>
+                <strong style="font-size:0.92rem;color:#1a365d;display:block;margin-bottom:2px;">
+                  <%= prop.title %>
+                </strong>
+                <div style="font-size:0.76rem;color:#718096;margin-bottom:4px;">📍 <%= prop.location %>
+                </div>
+                <div style="font-size:0.75rem;color:#a0aec0;margin-bottom:6px;">
+                  <% if (prop.area> 0) { %><span>📐 <%= prop.area %> sqft </span>
+                    <% } %>
+                      <% if (prop.bedrooms> 0) { %><span>🛏 <%= prop.bedrooms %> </span>
+                        <% } %>
+                          <% if (prop.bathrooms> 0) { %><span>🚿 <%= prop.bathrooms %></span>
+                            <% } %>
+                </div>
+                <div class="price">৳ <%= prop.price.toLocaleString('en-BD') %>
+                </div>
+                <form action="/cart/add" method="POST">
+                  <input type="hidden" name="productId" value="<%= prop.id %>">
+                  <button type="submit" class="btn-add">+ Add to Enquiry</button>
+                </form>
+              </div>
+            </div>
+            <% }) %>
+              <% if (products.length===0) { %>
+                <p style="color:#718096;grid-column:1/-1;text-align:center;padding:40px 0;">No available properties at
+                  this time.</p>
+                <% } %>
+        </div>
+      </div>
+
+      <!-- Right: Enquiry Cart -->
+      <div
+        class="sidebar-cart <%= (typeof cart !== 'undefined' && cart && cart.length > 0) ? '' : 'hidden-cart-state' %>">
+        <h2>📋 Enquiry List</h2>
+        <div class="cart-items">
+          <% if (!cart || cart.length===0) { %>
+            <p style="color:#718096;text-align:center;margin-top:50px;font-size:0.9rem;">No properties added
+              yet.<br>Select from the catalog.</p>
+            <% } else { %>
+              <% cart.forEach(item=> { %>
+                <div class="cart-item">
+                  <img src="<%= item.imagePath %>" alt="<%= item.title %>">
+                  <div class="cart-details">
+                    <div
+                      style="font-size:0.82rem;font-weight:700;color:#1a365d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:115px;"
+                      title="<%= item.title %>">
+                      <%= item.title %>
+                    </div>
+                    <div style="color:#718096;font-size:0.75rem;">৳ <%= item.price.toLocaleString('en-BD') %>
+                    </div>
+                    <div class="cart-controls">
+                      <form action="/cart/remove-all" method="POST" style="margin:0;">
+                        <input type="hidden" name="productId" value="<%= item.id %>">
+
+                        <button type="submit" style="
+        background:#fed7d7;
+        color:#c53030;
+        border:1px solid #feb2b2;
+        border-radius:6px;
+        padding:6px 12px;
+        cursor:pointer;
+        font-weight:600;
+      ">
+                          Remove
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+                <% }) %>
+                  <% } %>
+        </div>
+        <div class="checkout-box">
+          <div class="total-row">
+            <span>Total Value:</span>
+            <span>৳ <%= typeof cartTotal !=='undefined' ? parseFloat(cartTotal).toLocaleString('en-BD') : '0' %></span>
+          </div>
+          <% if (cart && cart.length> 0) { %>
+            <form id="checkoutForm" action="/cart/checkout" method="POST" onsubmit="openCheckoutModal(event)">
+              <input type="hidden" name="customerName" id="hiddenCustomerName">
+              <input type="hidden" name="customerPhone" id="hiddenCustomerPhone">
+              <input type="hidden" name="customerEmail" id="hiddenCustomerEmail">
+              <input type="hidden" name="customerNID" id="hiddenCustomerNID">
+              <input type="hidden" name="paymentMode" id="hiddenPaymentMode">
+              <input type="hidden" name="advanceAmount" id="hiddenAdvanceAmount">
+              <input type="hidden" name="notes" id="hiddenNotes">
+              <button type="submit" class="btn-checkout">✔ Confirm Sale & Record</button>
+            </form>
+            <% } else { %>
+              <button class="btn-checkout" style="background:#cbd5e0;cursor:not-allowed;" disabled>Confirm Sale</button>
+              <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success view (shown after checkout) -->
+  <div id="successAppView" style="display:none;">
+    <div style="display:flex;align-items:center;justify-content:center;min-height:75vh;padding:20px;">
+      <div
+        style="background:#fff;padding:44px 38px;border-radius:16px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.07);max-width:460px;width:100%;border:1px solid #e2e8f0;text-align:center;">
+        <div
+          style="margin:0 auto 22px;width:78px;height:78px;background:#f0fff4;border-radius:50%;border:3px solid #c6f6d5;display:flex;align-items:center;justify-content:center;">
+          <span style="font-size:2.4rem;color:#38a169;">✓</span>
+        </div>
+        <h2 style="margin:0 0 8px;color:#1a365d;font-size:1.7rem;font-weight:800;">Sale Recorded!</h2>
+        <div id="invoiceArea" style="display:none;">
+          <h2>PROPERTY SALE INVOICE</h2>
+
+          <p>
+            <strong>Invoice No:</strong>
+            INV-<%= Date.now() %>
+          </p>
+
+          <p>
+            <strong>Date:</strong>
+            <%= new Date().toLocaleString() %>
+          </p>
+
+          <hr>
+
+          <p>
+            <strong>Buyer:</strong>
+            <span id="invoiceName"></span>
+          </p>
+
+          <p>
+            <strong>Phone:</strong>
+            <span id="invoicePhone"></span>
+          </p>
+
+          <p>
+            <strong>Payment Method:</strong>
+            <span id="invoicePayment"></span>
+          </p>
+
+          <hr>
+
+          <p>
+            <strong>Total Amount:</strong>
+            ৳ <%= typeof cartTotal !=='undefined' ? parseFloat(cartTotal).toLocaleString('en-BD') : '0' %>
+          </p>
+
+          <br><br>
+
+          <p>
+            __________________________
+            <br>
+            Authorized Signature
+          </p>
+        </div>
+        <button onclick="printInvoice()" style="margin-top:15px;background:#276749;color:white;
+        border:none;padding:12px 20px;border-radius:8px;
+        cursor:pointer;font-weight:600;">
+          🖨 Print Invoice
+        </button>
+        <p style="color:#718096;margin:0 0 28px;font-size:0.95rem;line-height:1.5;">The property sale has been saved to
+          the ledger.<br>All records have been updated.</p>
+        <div style="display:flex;gap:14px;justify-content:center;">
+          <a href="/terminal"
+            style="flex:1;background:linear-gradient(135deg,#2b6cb0,#1a4a8a);color:white;text-decoration:none;padding:13px;border-radius:8px;font-weight:600;text-align:center;">New
+            Sale</a>
+          <a href="/logout"
+            style="flex:1;background:#fff;color:#4a5568;text-decoration:none;padding:13px;border-radius:8px;font-weight:600;border:1px solid #cbd5e0;text-align:center;">Log
+            Out</a>
+        </div>
+        <a href="/sales"
+          style="display:block;margin-top:22px;color:#a0aec0;text-decoration:none;font-size:0.85rem;">View Sales Ledger
+          ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal"
+    style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(26,32,44,0.55);z-index:9999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+    <div id="modalCard"
+      style="background:#fff;padding:30px;border-radius:16px;box-shadow:0 20px 30px rgba(0,0,0,0.12);max-width:460px;width:92%;transform:translateY(24px);opacity:0;transition:all 0.28s cubic-bezier(0.16,1,0.3,1);">
+
+      <div id="modal-step-inputs">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h3 style="margin:0;color:#1a365d;font-size:1.15rem;font-weight:700;">🧾 Buyer Information</h3>
+          <button onclick="closeCheckoutModal()"
+            style="background:transparent;border:none;color:#a0aec0;font-size:1.5rem;cursor:pointer;">&times;</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px;">Buyer Name *</label>
+            <input type="text" id="modalInputName" placeholder="e.g. Rahim Uddin"
+              style="width:100%;padding:9px 12px;border:1px solid #cbd5e0;border-radius:7px;font-size:0.9rem;outline:none;box-sizing:border-box;"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#cbd5e0'">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px;">Phone Number *</label>
+            <input type="text" id="modalInputPhone" placeholder="+880 1X-XXXXXXXX"
+              style="width:100%;padding:9px 12px;border:1px solid #cbd5e0;border-radius:7px;font-size:0.9rem;outline:none;box-sizing:border-box;"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#cbd5e0'">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px;">Email</label>
+            <input type="email" id="modalInputEmail" placeholder="buyer@email.com"
+              style="width:100%;padding:9px 12px;border:1px solid #cbd5e0;border-radius:7px;font-size:0.9rem;outline:none;box-sizing:border-box;"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#cbd5e0'">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px;">NID / Passport No.</label>
+            <input type="text" id="modalInputNID" placeholder="ID number"
+              style="width:100%;padding:9px 12px;border:1px solid #cbd5e0;border-radius:7px;font-size:0.9rem;outline:none;box-sizing:border-box;"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#cbd5e0'">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px;">Payment Mode</label>
+            <select id="modalInputPayment"
+              style="width:100%;padding:9px 12px;border:1px solid #cbd5e0;border-radius:7px;font-size:0.9rem;outline:none;box-sizing:border-box;background:#fff;">
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+              <option value="Cheque">Cheque</option>
+              <option value="Installment">Installment</option>
+              <option value="MFS">MFS (bKash/Nagad)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;font-weight:700;color:#4a5568;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px;">Advance Amount (৳)</label>
+            <input type="number" id="modalInputAdvance" placeholder="0" min="0"
+              style="width:100%;padding:9px 12px;border:1px solid #cbd5e0;border-radius:7px;font-size:0.9rem;outline:none;box-sizing:border-box;"
+              onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#cbd5e0'">
+          </div>
+        </div>
+          <textarea id="modalInputNotes" rows="2" placeholder="Any special conditions, token amount, etc."
+            style="width:100%;padding:9px 12px;border:1px solid #cbd5e0;border-radius:7px;font-size:0.9rem;outline:none;box-sizing:border-box;font-family:inherit;resize:none;"
+            onfocus="this.style.borderColor='#2b6cb0'" onblur="this.style.borderColor='#cbd5e0'"></textarea>
+        </div>
+
+        <button onclick="processModalSubmission()"
+          style="background:linear-gradient(135deg,#276749,#2f855a);color:white;border:none;padding:13px;border-radius:8px;font-weight:700;font-size:0.95rem;width:100%;cursor:pointer;box-shadow:0 4px 14px rgba(39,103,73,0.2);">Confirm
+          & Record Sale</button>
+      </div>
+
+      <div id="modal-step-success" style="display:none;text-align:center;">
+        <div style="font-size:3.2rem;margin-bottom:10px;animation:scaleHeart 0.6s infinite alternate ease-in-out;">🎉
+        </div>
+        <h3 style="margin:0 0 6px;color:#1a365d;font-size:1.35rem;font-weight:700;">Sale Finalized!</h3>
+        <p style="color:#4a5568;margin:0 0 8px;font-size:0.92rem;">Buyer: <strong id="resName"
+            style="color:#276749;"></strong></p>
+        <p
+          style="color:#718096;margin:0 0 22px;font-size:0.82rem;background:#f7fafc;padding:7px 10px;border-radius:6px;border:1px dashed #e2e8f0;">
+          Payment: <span id="resPayment"></span></p>
+        <button onclick="dispatchFormToServer()"
+          style="background:#1a365d;color:white;border:none;padding:13px;border-radius:8px;font-weight:700;font-size:0.92rem;width:100%;cursor:pointer;">Save
+          to Ledger</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modalWrapper = document.getElementById('checkoutModal');
+    const modalCard = document.getElementById('modalCard');
+
+    function openCheckoutModal(event) {
+      event.preventDefault();
+      document.getElementById('modal-step-inputs').style.display = 'block';
+      document.getElementById('modal-step-success').style.display = 'none';
+      modalWrapper.style.display = 'flex';
+      setTimeout(() => { modalCard.style.transform = 'translateY(0)'; modalCard.style.opacity = '1'; }, 10);
+    }
+
+    function closeCheckoutModal() {
+      modalCard.style.transform = 'translateY(24px)';
+      modalCard.style.opacity = '0';
+      setTimeout(() => { modalWrapper.style.display = 'none'; }, 200);
+    }
+
+    function processModalSubmission() {
+      let name = document.getElementById('modalInputName').value.trim();
+      let phone = document.getElementById('modalInputPhone').value.trim();
+      if (!name || !phone) {
+        alert('Buyer name and phone number are required.');
+        return;
+      }
+      let email = document.getElementById('modalInputEmail').value.trim();
+      let nid = document.getElementById('modalInputNID').value.trim() || 'N/A';
+      let payment = document.getElementById('modalInputPayment').value;
+      let advance = document.getElementById('modalInputAdvance').value || '0';
+      let notes = document.getElementById('modalInputNotes').value.trim();
+
+      document.getElementById('hiddenCustomerName').value = name;
+      document.getElementById('hiddenCustomerPhone').value = phone;
+      document.getElementById('hiddenCustomerEmail').value = email;
+      document.getElementById('hiddenCustomerNID').value = nid;
+      document.getElementById('hiddenPaymentMode').value = payment;
+      document.getElementById('hiddenAdvanceAmount').value = advance;
+      document.getElementById('hiddenNotes').value = notes;
+
+      document.getElementById('resName').innerText = name;
+      document.getElementById('resPayment').innerText = payment;
+      document.getElementById('modal-step-inputs').style.display = 'none';
+      document.getElementById('modal-step-success').style.display = 'block';
+    }
+
+    function dispatchFormToServer() {
+      const form = document.getElementById('checkoutForm');
+      const formData = new FormData(form);
+      const params = new URLSearchParams();
+
+      for (const pair of formData) {
+        params.append(pair[0], pair[1]);
+      }
+
+      fetch(form.action, {
+        method: 'POST',
+        body: params,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        }
+      })
+        .then(r => {
+          if (r.ok) {
+
+            closeCheckoutModal();
+
+            document.getElementById('mainAppView').style.display = 'none';
+            document.getElementById('successAppView').style.display = 'block';
+
+          } else {
+            alert('Error processing sale. Please try again.');
+          }
+        })
+        .catch(err => console.error(err));
+    }
+
+    function printInvoice() {
+
+      document.getElementById('invoiceName').innerText =
+        document.getElementById('hiddenCustomerName').value || 'N/A';
+
+      document.getElementById('invoicePhone').innerText =
+        document.getElementById('hiddenCustomerPhone').value || 'N/A';
+
+      document.getElementById('invoicePayment').innerText =
+        document.getElementById('hiddenPaymentMode').value || 'N/A';
+
+      const invoiceContent =
+        document.getElementById('invoiceArea').innerHTML;
+
+      const printWindow = window.open('', '_blank');
+
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Invoice</title>
+            <style>
+                body{
+                    font-family:Arial,sans-serif;
+                    padding:30px;
+                    color:#333;
+                }
+                h2{
+                    text-align:center;
+                    color:#1a365d;
+                }
+                hr{
+                    margin:20px 0;
+                }
+                p{
+                    margin:10px 0;
+                    font-size:14px;
+                }
+            </style>
+        </head>
+        <body>
+            ${invoiceContent}
+        </body>
+        </html>
+    `);
+
+      printWindow.document.close();
+
+      setTimeout(() => {
+        printWindow.print();
+      }, 500);
+    }
+  </script>
+
+  <%- include('partials/footer') %>

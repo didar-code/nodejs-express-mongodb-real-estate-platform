@@ -1,0 +1,88 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <div class="page-title">
+    <h2>👥 User Management</h2>
+    <span class="badge-count"><%= users.length %> Users</span>
+  </div>
+</div>
+
+<% if (typeof query !== 'undefined' && query.error) { %>
+  <div class="alert alert-danger"><%= query.error %></div>
+<% } %>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>User ID</th>
+        <th>Username</th>
+        <th>Full Name</th>
+        <th>Phone</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Last Login</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% users.forEach(u => { %>
+      <tr class="<%= u.status === 'suspended' ? 'row-muted' : '' %>">
+        <td><small class="mono"><%= u.id %></small></td>
+        <td><strong><%= u.username %></strong></td>
+        <td><%= u.fullName || '—' %></td>
+        <td><%= u.phone || '—' %></td>
+        <td>
+          <% if (u.username !== 'admin') { %>
+          <form method="POST" action="/admin/users/change-role" style="display:inline">
+            <input type="hidden" name="userId" value="<%= u.id %>">
+            <select name="newRole" onchange="this.form.submit()" class="role-select">
+              <option value="agent" <%= u.role === 'agent' ? 'selected' : '' %>>Agent</option>
+              <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>Admin</option>
+            </select>
+          </form>
+          <% } else { %>
+          <span class="badge badge-admin">Admin</span>
+          <% } %>
+        </td>
+        <td>
+          <span class="badge <%= u.status === 'suspended' ? 'badge-danger' : 'badge-success' %>">
+            <%= u.status || 'active' %>
+          </span>
+        </td>
+        <td><small><%= u.lastLogin ? new Date(u.lastLogin).toLocaleString('en-BD') : 'Never' %></small></td>
+        <td>
+          <% if (u.username !== 'admin') { %>
+          <form method="POST" action="/admin/users/toggle-status" style="display:inline">
+            <input type="hidden" name="userId" value="<%= u.id %>">
+            <button type="submit" class="btn-sm <%= u.status === 'suspended' ? 'btn-success' : 'btn-warning' %>"
+              onclick="return confirm('<%= u.status === 'suspended' ? 'Activate' : 'Suspend' %> this user?')">
+              <%= u.status === 'suspended' ? '✅ Activate' : '⛔ Suspend' %>
+            </button>
+          </form>
+          <% } else { %>
+          <span class="text-muted">Protected</span>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<style>
+.role-select { padding: 3px 6px; border-radius: 4px; border: 1px solid #ddd; font-size: 13px; cursor: pointer; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-admin { background: #6c63ff22; color: #6c63ff; }
+.badge-success { background: #d1fae5; color: #065f46; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.mono { font-family: monospace; font-size: 11px; color: #666; }
+.row-muted td { opacity: 0.6; }
+.badge-count { background: #f3f4f6; padding: 3px 10px; border-radius: 20px; font-size: 13px; margin-left: 8px; }
+.btn-sm { padding: 4px 10px; font-size: 12px; border: none; border-radius: 5px; cursor: pointer; }
+.btn-warning { background: #fef3c7; color: #92400e; }
+.btn-success { background: #d1fae5; color: #065f46; }
+.text-muted { color: #999; font-size: 13px; }
+</style>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h2>🔔 Notifications</h2>
+</div>
+
+<div class="notif-list">
+  <% if (!notifications.length) { %>
+  <div class="empty-notif">
+    <div style="font-size:48px">🔕</div>
+    <p>No notifications yet.</p>
+  </div>
+  <% } %>
+  <% notifications.forEach(n => { %>
+  <div class="notif-item notif-<%= n.type %> <%= n.read ? '' : 'unread' %>">
+    <div class="notif-icon">
+      <% if(n.type==='success') { %>✅<% } else if(n.type==='warning') { %>⚠️<% } else { %>ℹ️<% } %>
+    </div>
+    <div class="notif-body">
+      <p><%= n.message %></p>
+      <small><%= new Date(n.createdAt).toLocaleString('en-BD') %></small>
+    </div>
+  </div>
+  <% }) %>
+</div>
+
+<style>
+.notif-list { max-width: 700px; }
+.notif-item { display: flex; gap: 14px; align-items: flex-start; background: #fff; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 4px solid #e5e7eb; }
+.notif-success { border-left-color: #10b981; }
+.notif-warning { border-left-color: #f59e0b; }
+.notif-info { border-left-color: #3b82f6; }
+.unread { background: #eff6ff; }
+.notif-icon { font-size: 20px; flex-shrink: 0; }
+.notif-body p { margin: 0 0 4px; font-size: 14px; color: #111; }
+.notif-body small { color: #9ca3af; font-size: 12px; }
+.empty-notif { text-align: center; padding: 60px 20px; color: #9ca3af; }
+.page-header { margin-bottom: 20px; }
+</style>
+
+<%- include('partials/footer') %>

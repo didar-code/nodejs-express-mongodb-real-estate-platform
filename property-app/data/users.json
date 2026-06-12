@@ -1,0 +1,14 @@
+[
+  {
+    "id": "USR-1781155453696",
+    "username": "admin",
+    "password": "admin123",
+    "role": "admin"
+  },
+  {
+    "id": "USR-1781156832498",
+    "username": "didar",
+    "password": "didar123",
+    "role": "agent"
+  }
+]

@@ -1,0 +1,140 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h2>📊 Analytics Dashboard</h2>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-icon">💰</div>
+    <div class="kpi-value">৳ <%= (totalRevenue / 1000000).toFixed(1) %>M</div>
+    <div class="kpi-label">Total Revenue</div>
+  </div>
+  <div class="kpi-card kpi-green">
+    <div class="kpi-icon">✅</div>
+    <div class="kpi-value"><%= totalSales %></div>
+    <div class="kpi-label">Total Sales</div>
+  </div>
+  <div class="kpi-card kpi-purple">
+    <div class="kpi-icon">🏠</div>
+    <div class="kpi-value"><%= availableProperties %></div>
+    <div class="kpi-label">Available Properties</div>
+  </div>
+  <div class="kpi-card kpi-orange">
+    <div class="kpi-icon">👤</div>
+    <div class="kpi-value"><%= totalAgents %></div>
+    <div class="kpi-label">Active Agents</div>
+  </div>
+</div>
+
+<div class="analytics-grid">
+  <!-- Revenue by Property Type -->
+  <div class="chart-card">
+    <h3>Revenue by Property Type</h3>
+    <% Object.entries(byType).sort((a,b)=>b[1]-a[1]).forEach(([type, rev]) => {
+      const pct = totalRevenue ? (rev/totalRevenue*100).toFixed(1) : 0;
+    %>
+    <div class="bar-row">
+      <span class="bar-label"><%= type %></span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:<%= pct %>%"></div>
+      </div>
+      <span class="bar-value">৳<%= (rev/1000000).toFixed(1) %>M (<%= pct %>%)</span>
+    </div>
+    <% }) %>
+    <% if (!Object.keys(byType).length) { %><p class="empty">No data</p><% } %>
+  </div>
+
+  <!-- Sales by Agent -->
+  <div class="chart-card">
+    <h3>Agent Performance</h3>
+    <table class="mini-table">
+      <thead><tr><th>Agent</th><th>Sales</th><th>Revenue</th></tr></thead>
+      <tbody>
+        <% Object.entries(byAgent).sort((a,b)=>b[1].revenue-a[1].revenue).forEach(([agent, data]) => { %>
+        <tr>
+          <td><strong><%= agent %></strong></td>
+          <td><%= data.count %></td>
+          <td>৳<%= (data.revenue/1000000).toFixed(2) %>M</td>
+        </tr>
+        <% }) %>
+        <% if (!Object.keys(byAgent).length) { %>
+        <tr><td colspan="3" class="empty">No data</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Payment Mode Breakdown -->
+  <div class="chart-card">
+    <h3>Payment Mode Breakdown</h3>
+    <% const totalPay = Object.values(byPayment).reduce((a,b)=>a+b,0);
+       Object.entries(byPayment).sort((a,b)=>b[1]-a[1]).forEach(([mode, count]) => {
+         const pct = totalPay ? (count/totalPay*100).toFixed(1) : 0;
+    %>
+    <div class="bar-row">
+      <span class="bar-label"><%= mode %></span>
+      <div class="bar-track">
+        <div class="bar-fill bar-secondary" style="width:<%= pct %>%"></div>
+      </div>
+      <span class="bar-value"><%= count %> sales (<%= pct %>%)</span>
+    </div>
+    <% }) %>
+    <% if (!Object.keys(byPayment).length) { %><p class="empty">No data</p><% } %>
+  </div>
+
+  <!-- Monthly Revenue -->
+  <div class="chart-card">
+    <h3>Monthly Sales</h3>
+    <table class="mini-table">
+      <thead><tr><th>Month</th><th>Sales</th><th>Revenue</th></tr></thead>
+      <tbody>
+        <% Object.entries(monthly).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12).forEach(([month, data]) => { %>
+        <tr>
+          <td><%= month %></td>
+          <td><%= data.count %></td>
+          <td>৳<%= (data.revenue/1000000).toFixed(2) %>M</td>
+        </tr>
+        <% }) %>
+        <% if (!Object.keys(monthly).length) { %>
+        <tr><td colspan="3" class="empty">No data</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div style="margin-top:16px; text-align:right;">
+  <a href="/api/sales/export" class="btn-export">⬇️ Export Sales CSV</a>
+</div>
+
+<style>
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); text-align: center; border-top: 4px solid #e5e7eb; }
+.kpi-blue { border-top-color: #3b82f6; }
+.kpi-green { border-top-color: #10b981; }
+.kpi-purple { border-top-color: #8b5cf6; }
+.kpi-orange { border-top-color: #f59e0b; }
+.kpi-icon { font-size: 28px; margin-bottom: 8px; }
+.kpi-value { font-size: 24px; font-weight: 700; color: #111; }
+.kpi-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
+.analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media(max-width:768px) { .analytics-grid { grid-template-columns: 1fr; } }
+.chart-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+.chart-card h3 { margin: 0 0 16px; font-size: 15px; color: #374151; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { width: 110px; font-size: 13px; color: #374151; flex-shrink: 0; }
+.bar-track { flex: 1; background: #f3f4f6; border-radius: 6px; height: 10px; }
+.bar-fill { height: 10px; border-radius: 6px; background: linear-gradient(90deg, #3b82f6, #60a5fa); min-width: 4px; }
+.bar-secondary { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.bar-value { font-size: 12px; color: #6b7280; min-width: 120px; text-align: right; }
+.mini-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mini-table th { text-align: left; padding: 6px 8px; border-bottom: 2px solid #f3f4f6; color: #6b7280; font-weight: 600; }
+.mini-table td { padding: 6px 8px; border-bottom: 1px solid #f9fafb; }
+.empty { color: #9ca3af; text-align: center; padding: 20px; }
+.btn-export { background: #10b981; color: #fff; padding: 8px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; }
+.page-header { margin-bottom: 20px; }
+</style>
+
+<%- include('partials/footer') %>

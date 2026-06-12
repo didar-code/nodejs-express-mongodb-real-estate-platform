@@ -1,0 +1,112 @@
+<footer class="main-footer">
+  &copy; 2026 PropertyHub Real Estate Sales Platform &bull; All Rights Reserved.
+</footer>
+
+<!-- ── Floating Agent Chat ── -->
+<div id="chat-toggle-btn" onclick="toggleChatDesk()" style="position:fixed;bottom:16px;right:16px;background:linear-gradient(135deg,#1a365d,#2a4a7f);color:white;padding:10px 18px;border-radius:50px;cursor:pointer;font-weight:600;box-shadow:0 6px 18px rgba(26,54,93,0.3);z-index:1000;display:flex;align-items:center;gap:8px;font-family:inherit;border:1px solid rgba(255,255,255,0.1);transition:all 0.2s;">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+  <span style="font-size:0.85rem;">Agent Chat</span>
+  <span id="chat-badge" style="background:#e53e3e;color:white;border-radius:50%;width:16px;height:16px;font-size:0.65rem;display:none;align-items:center;justify-content:center;font-weight:700;">0</span>
+</div>
+
+<div id="chat-window-desk" style="position:fixed;bottom:65px;right:16px;width:285px;height:355px;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,0.14);display:none;flex-direction:column;z-index:1000;border:1px solid #e2e8f0;overflow:hidden;font-family:inherit;">
+  <div style="background:linear-gradient(90deg,#1a365d,#2a4a7f);color:white;padding:10px 14px;font-weight:600;font-size:0.85rem;display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span style="width:7px;height:7px;background:#48bb78;border-radius:50%;display:inline-block;box-shadow:0 0 6px #48bb78;"></span>
+      <span>Team Chat</span>
+    </div>
+    <button onclick="toggleChatDesk()" style="background:transparent;color:#a0aec0;border:none;font-size:1.3rem;cursor:pointer;line-height:1;padding:0;">&times;</button>
+  </div>
+  <div id="identity-box" style="padding:8px 12px;background:#f7fafc;border-bottom:1px solid #edf2f7;display:flex;gap:6px;">
+    <input type="text" id="chat-username" placeholder="Your name" style="flex:1;padding:6px 10px;border:1px solid #cbd5e0;border-radius:6px;font-size:0.8rem;outline:none;">
+    <button onclick="lockIdentityProfile()" id="lock-identity-btn" style="background:#2b6cb0;color:white;border:none;padding:6px 12px;border-radius:6px;font-size:0.8rem;cursor:pointer;font-weight:600;">Set</button>
+  </div>
+  <div id="chat-messages-stream" style="flex:1;padding:12px;overflow-y:auto;background:#edf2f7;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth;">
+    <p id="chat-welcome-placeholder" style="color:#718096;font-size:0.75rem;text-align:center;margin:auto auto 0 auto;background:rgba(255,255,255,0.9);padding:6px 10px;border-radius:12px;border:1px solid #e2e8f0;width:85%;box-sizing:border-box;">Internal agent communication channel.</p>
+  </div>
+  <div style="padding:8px 12px;border-top:1px solid #edf2f7;background:#fff;display:flex;gap:6px;">
+    <input type="text" id="chat-input-field" placeholder="Message..." style="flex:1;padding:8px 10px;border:1px solid #cbd5e0;border-radius:6px;font-size:0.85rem;outline:none;" onkeypress="handleChatEnterKey(event)" disabled>
+    <button onclick="dispatchLiveMessage()" style="background:#2b6cb0;color:white;border:none;padding:0 12px;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:600;">Send</button>
+  </div>
+</div>
+
+<script>
+  const wsProtocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+  const socket = new WebSocket(wsProtocol + window.location.host);
+  let unreadCount = 0;
+  let clientIdentity = localStorage.getItem('prop_chat_name') || '';
+
+  if (clientIdentity) {
+    document.getElementById('chat-username').value = clientIdentity;
+    document.getElementById('chat-username').disabled = true;
+    document.getElementById('lock-identity-btn').innerText = 'Edit';
+    document.getElementById('chat-input-field').disabled = false;
+  }
+
+  socket.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    if (data.type === 'REFRESH_DATA') window.location.reload();
+    if (data.type === 'CHAT_MSG') appendIncomingMessageBubble(data);
+  };
+
+  function toggleChatDesk() {
+    const box = document.getElementById('chat-window-desk');
+    if (box.style.display === 'none' || box.style.display === '') {
+      box.style.display = 'flex';
+      unreadCount = 0;
+      document.getElementById('chat-badge').style.display = 'none';
+      scrollChatToBottom();
+    } else {
+      box.style.display = 'none';
+    }
+  }
+
+  function lockIdentityProfile() {
+    const input = document.getElementById('chat-username');
+    const btn = document.getElementById('lock-identity-btn');
+    const msgField = document.getElementById('chat-input-field');
+    if (input.disabled) {
+      input.disabled = false; msgField.disabled = true; btn.innerText = 'Set';
+    } else {
+      const name = input.value.trim();
+      if (!name) return alert('Enter your name.');
+      clientIdentity = name;
+      localStorage.setItem('prop_chat_name', name);
+      input.disabled = true; msgField.disabled = false; btn.innerText = 'Edit';
+    }
+  }
+
+  function dispatchLiveMessage() {
+    const inputField = document.getElementById('chat-input-field');
+    const msg = inputField.value.trim();
+    if (!msg || !clientIdentity) return;
+    socket.send(JSON.stringify({ type: 'CHAT_MSG', sender: clientIdentity, message: msg }));
+    inputField.value = '';
+  }
+
+  function handleChatEnterKey(e) { if (e.key === 'Enter') dispatchLiveMessage(); }
+
+  function appendIncomingMessageBubble(data) {
+    const stream = document.getElementById('chat-messages-stream');
+    const isMe = data.sender === clientIdentity;
+    const el = document.createElement('div');
+    el.style.cssText = `display:flex;flex-direction:column;align-items:${isMe ? 'flex-end' : 'flex-start'};`;
+    el.innerHTML = `<span style="font-size:0.7rem;color:#718096;margin:0 4px 2px;">${data.sender} &bull; ${data.timestamp}</span>
+      <div style="background:${isMe ? '#2b6cb0' : '#e2e8f0'};color:${isMe ? 'white' : '#2d3748'};padding:8px 12px;border-radius:12px;max-width:80%;font-size:0.85rem;word-break:break-word;">${data.message}</div>`;
+    stream.appendChild(el);
+    scrollChatToBottom();
+    if (document.getElementById('chat-window-desk').style.display === 'none') {
+      unreadCount++;
+      const badge = document.getElementById('chat-badge');
+      badge.innerText = unreadCount;
+      badge.style.display = 'inline-flex';
+    }
+  }
+
+  function scrollChatToBottom() {
+    const stream = document.getElementById('chat-messages-stream');
+    stream.scrollTop = stream.scrollHeight;
+  }
+</script>
+</body>
+</html>
